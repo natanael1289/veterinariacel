@@ -8,12 +8,12 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect, useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 
 import ImagenProducto from '../../components/ImagenProducto';
 import { obtenerMiCarrito } from '../../services/carritoService';
-import { comprar } from '../../services/ventaService';
+import { crearPagoCarrito } from '../../services/pagoService';
 import type { Carrito } from '../../models/carrito';
-import type { Venta } from '../../models/venta';
 import { CheckoutStyles, Colors } from '../../styles';
 import { formatearPrecio } from '../../utils/format';
 
@@ -21,7 +21,6 @@ export default function CheckoutCliente() {
   const router = useRouter();
 
   const [carrito, setCarrito] = useState<Carrito | null>(null);
-  const [venta, setVenta] = useState<Venta | null>(null);
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +50,7 @@ export default function CheckoutCliente() {
     }, [cargarCarrito])
   );
 
-  const confirmarCompra = async () => {
+  const pagarConMercadoPago = async () => {
     if (procesando || !carrito || carrito.detalles.length === 0) {
       return;
     }
@@ -60,14 +59,33 @@ export default function CheckoutCliente() {
       setProcesando(true);
       setError('');
 
-      const resultado = await comprar();
+      const pago = await crearPagoCarrito();
 
-      setVenta(resultado);
+      if (!pago || !pago.url) {
+        throw new Error(
+          'No se pudo obtener la URL de pago de Mercado Pago.'
+        );
+      }
+
+      const disponible = await Linking.canOpenURL(pago.url);
+
+      if (!disponible) {
+        throw new Error(
+          'No se pudo abrir Mercado Pago en este dispositivo.'
+        );
+      }
+
+      await Linking.openURL(pago.url);
+
+      router.replace({
+        pathname: '/cliente/pago-resultado',
+        params: { pagoId: String(pago.pagoId) },
+      });
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'No se pudo completar la compra. Intentá nuevamente.'
+          : 'No se pudo iniciar el pago con Mercado Pago.'
       );
     } finally {
       setProcesando(false);
@@ -112,48 +130,6 @@ export default function CheckoutCliente() {
             <Text style={CheckoutStyles.loadingText}>
               Cargando resumen de compra...
             </Text>
-          </View>
-        ) : venta ? (
-          <View style={CheckoutStyles.successCard}>
-            <Text style={CheckoutStyles.successIcon}>✓</Text>
-
-            <Text style={CheckoutStyles.successTitle}>
-              ¡Compra realizada!
-            </Text>
-
-            <Text style={CheckoutStyles.successText}>
-              Tu compra se registró correctamente.
-            </Text>
-
-            <View style={CheckoutStyles.successRow}>
-              <Text style={CheckoutStyles.successLabel}>
-                Número de venta
-              </Text>
-
-              <Text style={CheckoutStyles.successValue}>
-                {venta.idVenta}
-              </Text>
-            </View>
-
-            <View style={CheckoutStyles.successRow}>
-              <Text style={CheckoutStyles.successLabel}>Total</Text>
-
-              <Text style={CheckoutStyles.successValue}>
-                {formatearPrecio(venta.total)}
-              </Text>
-            </View>
-
-            <Pressable
-              style={({ pressed }) => [
-                CheckoutStyles.primaryButton,
-                pressed && CheckoutStyles.primaryButtonPressed,
-              ]}
-              onPress={() => router.navigate('/cliente/productos')}
-            >
-              <Text style={CheckoutStyles.primaryButtonText}>
-                Volver al catálogo
-              </Text>
-            </Pressable>
           </View>
         ) : error && !carrito ? (
           <View style={CheckoutStyles.emptyCard}>
@@ -275,19 +251,20 @@ export default function CheckoutCliente() {
                   pressed && CheckoutStyles.primaryButtonPressed,
                   procesando && CheckoutStyles.primaryButtonDisabled,
                 ]}
-                onPress={confirmarCompra}
+                onPress={pagarConMercadoPago}
                 disabled={procesando}
               >
                 <Text style={CheckoutStyles.primaryButtonText}>
                   {procesando
-                    ? 'Procesando compra...'
-                    : 'Confirmar compra'}
+                    ? 'Redirigiendo a Mercado Pago...'
+                    : 'Pagar con Mercado Pago'}
                 </Text>
               </Pressable>
 
               <Text style={CheckoutStyles.noteText}>
-                Al confirmar, se registrará tu compra y se actualizará el
-                stock de los productos.
+                Serás redirigido a Mercado Pago para completar el pago de
+                forma segura. Al aprobarse, se registrará la venta y se
+                actualizará el stock.
               </Text>
             </View>
           </>

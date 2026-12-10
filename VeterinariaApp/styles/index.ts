@@ -19,6 +19,7 @@ export { TiendaStyles } from './tiendaStyles';
 export { CarritoStyles } from './carritoStyles';
 export { FavoritosStyles } from './favoritosStyles';
 export { CheckoutStyles } from './checkoutStyles';
+export { PagoResultadoStyles } from './pagoResultadoStyles';
 export { MiSaludStyles } from './miSaludStyles';
 export { ResenasStyles } from './resenasStyles';
 export { CantidadStepperStyles } from './cantidadStepperStyles';

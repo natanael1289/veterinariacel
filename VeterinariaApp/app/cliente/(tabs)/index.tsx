@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
 import {
   Alert,
+  ImageBackground,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect, useRouter } from 'expo-router';
 
@@ -17,6 +19,36 @@ import {
   referenciaResena,
 } from '../../../models/resena';
 import { ClientStyles } from '../../../styles';
+
+type ModuloClienteProps = {
+  titulo: string;
+  descripcion: string;
+  imagen: ImageSourcePropType;
+  onPress: () => void;
+};
+
+function ModuloCliente({
+  titulo,
+  descripcion,
+  imagen,
+  onPress,
+}: ModuloClienteProps) {
+  return (
+    <Pressable style={ClientStyles.actionCard} onPress={onPress}>
+      <ImageBackground
+        source={imagen}
+        style={ClientStyles.actionBackground}
+        imageStyle={ClientStyles.actionBackgroundImage}
+        resizeMode="cover"
+      >
+        <View style={ClientStyles.actionContent}>
+          <Text style={ClientStyles.actionTitle}>{titulo}</Text>
+          <Text style={ClientStyles.actionDescription}>{descripcion}</Text>
+        </View>
+      </ImageBackground>
+    </Pressable>
+  );
+}
 
 export default function ClienteInicio() {
   const router = useRouter();
@@ -104,109 +136,61 @@ export default function ClienteInicio() {
         <Text style={ClientStyles.sectionTitle}>¿Qué necesitás hacer?</Text>
 
         <View style={ClientStyles.grid}>
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mis mascotas"
+            descripcion="Gestioná sus perfiles"
+            imagen={require('../../../assets/modules/mascotas.jpg')}
             onPress={() => router.push('/cliente/mascotas')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>♡</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mis mascotas</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Gestioná sus perfiles
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mis turnos"
+            descripcion="Consultá y reservá turnos"
+            imagen={require('../../../assets/modules/turnos.jpg')}
             onPress={() => router.push('/cliente/turnos')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>▦</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mis turnos</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Consultá y reservá turnos
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mi salud"
+            descripcion="Vacunas y recetas"
+            imagen={require('../../../assets/modules/salud.jpg')}
             onPress={() => router.push('/cliente/mi-salud')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>✚</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mi salud</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Vacunas y recetas
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Tienda"
+            descripcion="Explorá el catálogo"
+            imagen={require('../../../assets/modules/petmarket.webp')}
             onPress={() => router.push('/cliente/productos')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>▤</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Tienda</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Explorá el catálogo
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mi carrito"
+            descripcion="Revisá tu compra"
+            imagen={require('../../../assets/modules/perroencarrito.jpg')}
             onPress={() => router.push('/cliente/carrito')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>🛒</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mi carrito</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Revisá tu compra
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Favoritos"
+            descripcion="Tus productos guardados"
+            imagen={require('../../../assets/modules/favoritos.jpg')}
             onPress={() => router.push('/cliente/favoritos')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>♥</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Favoritos</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Tus productos guardados
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mis reseñas"
+            descripcion="Contá tu experiencia"
+            imagen={require('../../../assets/modules/resenas.jpg')}
             onPress={() => router.push('/cliente/resenas')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>★</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mis reseñas</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Contá tu experiencia
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={ClientStyles.actionCard}
+          <ModuloCliente
+            titulo="Mi perfil"
+            descripcion="Consultá tus datos"
+            imagen={require('../../../assets/modules/user.png')}
             onPress={() => router.push('/cliente/perfil')}
-          >
-            <View style={ClientStyles.actionIcon}>
-              <Text style={ClientStyles.iconText}>♙</Text>
-            </View>
-            <Text style={ClientStyles.actionTitle}>Mi perfil</Text>
-            <Text style={ClientStyles.actionDescription}>
-              Consultá tus datos
-            </Text>
-          </Pressable>
+          />
         </View>
 
         {resenasPublicas.length > 0 ? (

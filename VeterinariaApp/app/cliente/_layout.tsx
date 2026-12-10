@@ -12,6 +12,7 @@ export default function ClienteLayout() {
       <Stack.Screen name="carrito" />
       <Stack.Screen name="favoritos" />
       <Stack.Screen name="checkout" />
+      <Stack.Screen name="pago-resultado" />
       <Stack.Screen name="mi-salud" />
       <Stack.Screen name="resenas" />
     </Stack>

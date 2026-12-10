@@ -86,47 +86,50 @@ export const ClientStyles = StyleSheet.create({
   },
 
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
     rowGap: 14,
   },
 
   actionCard: {
-    width: '48%',
-    minHeight: 155,
-    backgroundColor: Colors.surface,
+    width: '100%',
     borderRadius: 18,
-    padding: 16,
+    overflow: 'hidden',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
   },
 
-  actionIcon: {
-    width: 43,
-    height: 43,
-    borderRadius: 13,
-    backgroundColor: Colors.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 13,
+  actionBackground: {
+    minHeight: 132,
+    justifyContent: 'flex-end',
   },
 
-  iconText: {
-    fontSize: 25,
-    color: Colors.primaryDark,
+  actionBackgroundImage: {
+    borderRadius: 18,
+  },
+
+  actionContent: {
+    marginHorizontal: 18,
+    marginBottom: 16,
   },
 
   actionTitle: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '700',
-    color: Colors.text,
+    color: Colors.surface,
+    textShadowColor: 'rgba(0, 0, 0, 0.85)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
 
   actionDescription: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    marginTop: 5,
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.surface,
+    marginTop: 4,
+    textShadowColor: 'rgba(0, 0, 0, 0.85)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
 
   infoCard: {
