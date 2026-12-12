@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { API_URL } from '../constants/api';
+import { obtenerApiUrl } from './apiConfigService';
 import { obtenerToken } from './sessionStorage';
 
 export class ApiError extends Error {
@@ -103,6 +103,7 @@ export async function apiRequest<T>(
     errorMessage = 'Ocurrió un error al comunicarse con el servidor.',
   } = options;
 
+  const apiUrl = await obtenerApiUrl();
   const token = auth ? await obtenerToken() : null;
 
   if (auth && !token) {
@@ -112,7 +113,7 @@ export async function apiRequest<T>(
     );
   }
 
-  const respuesta = await fetch(`${API_URL}${path}`, {
+  const respuesta = await fetch(`${apiUrl}${path}`, {
     method,
     headers: {
       Accept: 'application/json',
@@ -171,8 +172,9 @@ export async function apiUploadFile(
     );
   }
 
+  const apiUrl = await obtenerApiUrl();
   const respuesta = await FileSystem.uploadAsync(
-    `${API_URL}${path}`,
+    `${apiUrl}${path}`,
     fileUri,
     {
       httpMethod: 'POST',

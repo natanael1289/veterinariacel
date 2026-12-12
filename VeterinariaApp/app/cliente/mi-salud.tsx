@@ -500,8 +500,8 @@ export default function MiSalud() {
                     >
                       <Text style={MiSaludStyles.expandButtonText}>
                         {abierta
-                          ? 'Ocultar medicamentos'
-                          : 'Ver medicamentos'}
+                          ? 'Ocultar productos'
+                          : 'Ver productos'}
                       </Text>
                     </Pressable>
 

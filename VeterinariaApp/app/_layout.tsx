@@ -8,6 +8,12 @@ export default function RootLayout() {
       <Stack.Screen name="registro" />
       <Stack.Screen name="cliente" />
       <Stack.Screen name="admin" />
+      <Stack.Screen
+  name="configuracion-conexion"
+  options={{
+    headerShown: false,
+  }}
+/>
     </Stack>
   );
 }

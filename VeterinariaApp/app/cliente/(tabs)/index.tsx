@@ -12,13 +12,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { cerrarSesion } from '../../../services/authService';
-import { obtenerResenasPublicas } from '../../../services/resenaService';
-import type { Resena } from '../../../models/resena';
-import {
-  estrellasResena,
-  referenciaResena,
-} from '../../../models/resena';
 import { ClientStyles } from '../../../styles';
+import { obtenerMiPerfil } from '../../../services/clienteService';
+import type { Cliente } from '../../../models/cliente';
 
 type ModuloClienteProps = {
   titulo: string;
@@ -52,30 +48,22 @@ function ModuloCliente({
 
 export default function ClienteInicio() {
   const router = useRouter();
-  const [resenasPublicas, setResenasPublicas] = useState<Resena[]>([]);
+  const [cliente, setCliente] = useState<Cliente | null>(null);
 
-  const cargarResenas = useCallback(async () => {
+  const cargarPerfil = useCallback(async () => {
     try {
-      const resultado = await obtenerResenasPublicas(6);
-      setResenasPublicas(resultado);
-    } catch {
-      setResenasPublicas([]);
+      const resultado = await obtenerMiPerfil();
+      setCliente(resultado);
+    } catch (error) {
+      console.error('Error al cargar el perfil:', error);
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      cargarResenas();
-    }, [cargarResenas])
+      cargarPerfil();
+    }, [cargarPerfil])
   );
-
-  const promedioPublico =
-    resenasPublicas.length > 0
-      ? resenasPublicas.reduce(
-          (total, resena) => total + resena.calificacion,
-          0
-        ) / resenasPublicas.length
-      : 0;
 
   const confirmarCierreSesion = () => {
     Alert.alert(
@@ -106,30 +94,14 @@ export default function ClienteInicio() {
         {/* Encabezado */}
         <View style={ClientStyles.header}>
           <View>
-            <Text style={ClientStyles.greeting}>¡Hola!</Text>
-            <Text style={ClientStyles.subtitle}>
-              Bienvenido a tu espacio en Tramana
+            <Text style={ClientStyles.greeting}>
+              ¡Hola{cliente?.nombre ? `, ${cliente.nombre}` : ''}!
             </Text>
           </View>
 
           <View style={ClientStyles.logo}>
             <Text style={ClientStyles.logoText}>♡</Text>
           </View>
-        </View>
-
-        {/* Presentación */}
-        <View style={ClientStyles.welcomeCard}>
-          <View style={ClientStyles.welcomeContent}>
-            <Text style={ClientStyles.welcomeTitle}>
-              Cuidamos de quienes más querés
-            </Text>
-
-            <Text style={ClientStyles.welcomeDescription}>
-              Gestioná la salud y el bienestar de tus mascotas desde un solo lugar.
-            </Text>
-          </View>
-
-          <Text style={ClientStyles.paw}>🐾</Text>
         </View>
 
         {/* Accesos rápidos */}
@@ -151,7 +123,7 @@ export default function ClienteInicio() {
           />
 
           <ModuloCliente
-            titulo="Mi salud"
+            titulo="Salud"
             descripcion="Vacunas y recetas"
             imagen={require('../../../assets/modules/salud.jpg')}
             onPress={() => router.push('/cliente/mi-salud')}
@@ -192,43 +164,6 @@ export default function ClienteInicio() {
             onPress={() => router.push('/cliente/perfil')}
           />
         </View>
-
-        {resenasPublicas.length > 0 ? (
-          <View style={ClientStyles.reviewsSection}>
-            <View style={ClientStyles.reviewsHeader}>
-              <Text style={ClientStyles.reviewsTitle}>
-                Opiniones de la comunidad
-              </Text>
-
-              <View style={ClientStyles.reviewsRating}>
-                <Text style={ClientStyles.reviewsStars}>
-                  {estrellasResena(promedioPublico)}
-                </Text>
-                <Text style={ClientStyles.reviewsAverage}>
-                  {promedioPublico.toFixed(1)} / 5
-                </Text>
-              </View>
-            </View>
-
-            {resenasPublicas.map((resena) => (
-              <View key={resena.idResena} style={ClientStyles.reviewCard}>
-                <Text style={ClientStyles.reviewStars}>
-                  {estrellasResena(resena.calificacion)}
-                </Text>
-
-                {resena.comentario ? (
-                  <Text style={ClientStyles.reviewComment}>
-                    “{resena.comentario}”
-                  </Text>
-                ) : null}
-
-                <Text style={ClientStyles.reviewAuthor}>
-                  {resena.nombreCliente} · {referenciaResena(resena)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
 
         {/* Información */}
         <View style={ClientStyles.infoCard}>
